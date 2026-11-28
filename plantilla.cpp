@@ -28,7 +28,8 @@ typedef vector<pll> vpll;
 #define pb push_back
 #define all(x) (x).begin(), (x).end()
 #define sz(x) (int)(x).size()
-#define rep(i,a,b) for( int i=a; i< (b); ++i )
+#define rep(i,a,b) for( int i=(a); i < (b); ++i )
+#define repr(i,a,b) for( int i=(b)-1; (a) <= i; --i )
 
 const int MOD = 1e9 + 7;
 
