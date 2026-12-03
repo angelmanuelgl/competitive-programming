@@ -89,12 +89,10 @@ void logger(const char* col, string vars, Args&&... values){
     #define COL(...)
 #endif
 // // // // // // // // // // // // // // // // // // // // //
-
 int main(){
     #ifdef LOCAL
         ifstream cin("in.in");
     #else
         ios_base::sync_with_stdio(0); cin.tie(0); cout.tie(0);
-    #endif
-    
+    #endif 
 }
