@@ -3,7 +3,7 @@
     * URL: https://youkn0wwho.academy/topic-list/binary_lifting_and_lca
     * Problem: Planets Queries I
     * URL: https://cses.fi/problemset/task/1750
-    * Topic: LCA | graph | Tree | Binary Lifting
+    * Topic: nth_ancestor |  graph | Tree | Binary Lifting
     * Status: ACCEPTED
     * angelmanuelgl
 */
