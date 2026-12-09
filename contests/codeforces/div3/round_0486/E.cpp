@@ -74,7 +74,7 @@ void logger(const char* col, string vars, Args&&... values){
 
 // // // // // // // // // // // // // // // // // // // // //
 const int MAXLOG = 19;
-
+const int INFINITE = INT_MAX;
 struct numero{
     ll num; 
     int log;
@@ -113,70 +113,83 @@ struct numero{
         return digito[i];
     }
 };
-
+// los indices del numeor van como las potencia de 10 que lo 
+// acopanan, es decir, de izq a der
+// 12 11 10 9 8 7 6 5 4 3 2 1 0 // sz = 13
 
 
 
 int transform( numero num, int a, int b  ){
+    LOGC(CYAN, a, b);
     // buscar los a y b mas cercanos
-    bool hice_swap = false;
+    // MAS A LA DERECHA
     int ia = -1, ib= -1;
     rep( i, 0, sz(num)){
         if( num[i] == a && ia == -1) ia = i;
         else if( num[i] == b && ib == -1) ib = i;
     }
-    if( ia == -1 || ib == -1 ) return INT_MAX;
+    if( ia == -1 || ib == -1 ) return INFINITE;
 
-    // queremos mover a a la psocion 1 y b ala poscion 0
+    // queremos mover a a la posicion 1 y b a la poscion 0
     // .... a b
+    LOG(ia,ib);
 
-    LOGC(YELLOW,a,ia,b,ib);
+    int mova = abs(ia - 1);
+    int movb = ib - 0;
 
-    // si alguno es el final
-    if(  ia +1 == sz(num) || ib + 1 == sz(num) ){
-        // spg a esta al final // al final los movientos son casi indidsitos
-        if( ia +1 != sz(num)){
-            swap(a,b); swap(ia,ib);
-        }
-        LOG(a,ia,b,ib);
-        // necesitamos uno extra para mover
-        if( num.nonzero <=2 ) return INT_MAX;
-        
-
-        
-        int mov_nonzero = sz(num)-1 -  num.left_idx[1];  
-        int mov_a = ia-1;
-        int mov_b = ib;
-
-        /// si no tenemos ningun nonzeroe entre a y b
-        // a 0 0 0 0 0 b .... 
-        // el left_idx[i] nos dice el i-esimo (idenxado en 0) 
-        // indice que tiene difgito nocero // 0 primero // 1 segundo // 2 tercero
-        if( ib == num.left_idx[1]    ){
-            COL(CYAN, "=");
-            bool estoyEnMiLugar = (hice_swap)? ib ==1 : ib == 0;
-            int acerco = (estoyEnMiLugar)? 0 : 1;
-            LOG( sz(num),  num.left_idx[2] , acerco  );
-            mov_nonzero = sz(num)-1 -  num.left_idx[2] - acerco;  
-            // -1 proquie al mover b loa cercamos el noncero 
-        }
-        // por si el segundo indice a mover es un 0, entonces ehay que cambiar con el segunod (1) nonzero
-        else  if( ib >= num.left_idx[1]    ){
-            COL(CYAN, ">=");
-            mov_nonzero--;  
-            // -1 proquie al mover b loa cercamos el noncero 
-        }
-       
-        LOG(mov_a, mov_b, mov_nonzero);
-        return mov_nonzero + mov_a + mov_b -1;
-        // el -1 es porque moves a la primer ays egunda psocion
-        // osea uno (a o b) s emeuve uno menos 
-        
-
+    // buscamos el primer non zero que no estemos usado
+    // MAS A LA IZQUIERDA
+    int inonzero = -1;
+    repr(i, 0, sz(num)){
+        if( i == ia || i == ib || num[i]==0)  continue;
+        inonzero = i;
+        break;
     }
-    // si niguno esta en el final facil
-    return (ia-1) + ib;
+    // mover el nonzero si es necesario
+    int posfinal = sz(num) -1;
+    int mov_nonzero = 0; 
+    if( ia == posfinal || ib == posfinal){
+        if( inonzero == -1) return INFINITE;
+        mov_nonzero = posfinal - inonzero;
+        LOG( inonzero);
+    }
 
+    // ver que pasa con los movimienotos para acerca el noncero
+    // solo nos interesan si es el ultimo
+    if( ia  == posfinal ){
+        COL(GREEN, "dentro if A");
+        // mover me acerca el a
+        mova--;
+        // N = num[inonzero]
+        // si tenemos A 0 0 B 0 N _ _ _ _  mover non zeroa cerca al b
+        if( ib > inonzero ) movb--;
+        // si tenemos A 0 0 N 0 B _ _ _ _ 
+    }
+    else if( ib  == posfinal ){
+        COL(RED, "dentro if B");
+        // mover me acerca el b
+        movb--;
+        // N = num[inonzero]
+        // si tenemos B 0 0 _ _ _ N 0 A mover el a me lo acerca 
+        if( ib > inonzero ){
+            // si esta en su posicion quedara en su posicon depsues de mover el A
+            if( ib == 2)
+                movb +=0;
+            // si no entonces lo acerca pero despes tendra que mover otro mas cuando apse A
+            else 
+                movb += (-1+1);
+        } 
+        // si tenemos A 0 0 N 0 B _ _ _ _ 
+    }
+
+    // si ninguno de los dos y a y b cruzados
+    else{
+        if( ib > ia) ia++;
+        mova = abs(ia - 1);
+        movb = ib - 0;
+    }
+    LOG(mova, movb, mov_nonzero);
+    return mova + movb + mov_nonzero;
 
 }
 
@@ -196,11 +209,13 @@ int main(){
     LOG( num.nonzero );
     rep(i,0,4) LOG(i, num.left_idx[i], num.left_val[i]);
 
-    COL(RED,"Hi");
+    COL(YELLOW,"--- --- TRASNFORM --- --- ");
 
     int t_00 = transform(num , 0, 0);
     int t_25 = transform(num , 2, 5);
     int t_50 = transform(num , 5, 0);
     int t_75 = transform(num , 7, 5);
     LOG( t_00, t_25, t_50, t_75);
+    int ans = min( min(t_00, t_25),  min(t_50, t_75) );
+    cout << ( (ans==INFINITE)?-1: ans ) << "\n";
 }   
