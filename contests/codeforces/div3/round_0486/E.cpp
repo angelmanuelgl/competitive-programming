@@ -2,7 +2,10 @@
     * Contest: Codeforces Round 486 (Div. 3)
     * URL: https://codeforces.com/contest/988ß
     * angelmanuelgl
-    * NO COMPLETED | IN PROGRESS | DEBUGGIN
+    * Complexity: O( log_10(MAXN) * MAXD * d! )
+    * MAXN = 1e18 MAXD = 5 {00,25,50,75,00} divisores de 25
+    * d = 2, canitdad de digitos al final
+    * ACCEPTED
 */
 #include<bits/stdc++.h>
 using namespace std;
@@ -16,6 +19,7 @@ typedef vector<ll> vll;
 typedef vector<vi> vvi;
 typedef vector<vll> vvll;
 typedef vector<pii> vpii;
+typedef vector<vpii> vvpii;
 typedef vector<pll> vpll;
 
 // --- --- --- --- Short Macros --- --- --- ---
@@ -112,6 +116,10 @@ struct numero{
         if( i > log) return 0;
         return digito[i];
     }
+
+    void copy_digito( int d[20]){
+        rep(i,0,20) d[i] = digito[i];
+    }
 };
 // los indices del numeor van como las potencia de 10 que lo 
 // acopanan, es decir, de izq a der
@@ -119,9 +127,53 @@ struct numero{
 
 
 
-int transform( numero num, int a, int b  ){
+// mover el arrelgo de idnces 19 18 .. 7. 6 5 4 3 2 1 0
+int find_idx_idx( vi &paraMover, int val_idx){
+    rep( i, 0, sz(paraMover)){
+        if( val_idx == paraMover[i])return i;
+    }
+}
+int mov( vi &paraMover, int idx_ini, int idx_fin){
+    int cnt = 0;
+    if( idx_ini < idx_fin){
+        for( int  idx = idx_ini; idx < idx_fin; idx++){
+            swap( paraMover[idx], paraMover[idx+1] );
+            cnt++;
+        }
+
+    }else{
+        for( int  idx = idx_ini; idx > idx_fin; idx--){
+            swap( paraMover[idx], paraMover[idx-1] );
+            cnt++;
+        }
+    }
+    return cnt;
+}
+int transform( vi paraMover, vpii movimientos){
+    LOG(movimientos);
+    LOG(paraMover);
+    int cnt = 0;
+    for( auto x: movimientos){
+        int val_ini = x.fi;
+        int idx_fin = x.se;
+        int idx_ini = find_idx_idx(paraMover, val_ini);
+        cnt += mov( paraMover, idx_ini, idx_fin);
+        LOG(x, cnt, paraMover);
+    }
+
+    // checar si si quedaron en sus posiciciones
+    for( auto x: movimientos){
+        int val_ini = x.fi;
+        int idx_fin = x.se;
+        if( paraMover[idx_fin] != val_ini) return INFINITE;
+    }
+    return cnt;
+}
+
+int best_transform( numero num, int a, int b, bool reverse=false  ){
     LOGC(CYAN, a, b);
-    // buscar los a y b mas cercanos
+
+    // --- --- --- a y b mas cercanos --- --- ---
     // MAS A LA DERECHA
     int ia = -1, ib= -1;
     rep( i, 0, sz(num)){
@@ -130,67 +182,63 @@ int transform( numero num, int a, int b  ){
     }
     if( ia == -1 || ib == -1 ) return INFINITE;
 
-    // queremos mover a a la posicion 1 y b a la poscion 0
-    // .... a b
-    LOG(ia,ib);
 
-    int mova = abs(ia - 1);
-    int movb = ib - 0;
-
-    // buscamos el primer non zero que no estemos usado
+    if(reverse) swap(ia,ib);
+    // --- --- --- el non-zero mas cercano --- --- --
     // MAS A LA IZQUIERDA
     int inonzero = -1;
     repr(i, 0, sz(num)){
-        if( i == ia || i == ib || num[i]==0)  continue;
+        if( i == ia|| i == ib || num[i]==0 )  continue;
         inonzero = i;
         break;
     }
-    // mover el nonzero si es necesario
+
+    // queremos mover valor a -> posicion 1 
+    // y valorb -> poscion 0
+    // .... a b
+    LOG(ia,ib, inonzero);
+
     int posfinal = sz(num) -1;
-    int mov_nonzero = 0; 
-    if( ia == posfinal || ib == posfinal){
+    LOG(posfinal);
+
+    // --- ---  MOVEMOS LOS INDICES --- --- 
+
+    // ORIGINAL :  19 18 17 16 ... 4 3 2 1 0
+    vi paraMover( sz(num)+1);
+    iota( all(paraMover), 0 );
+    LOG(paraMover);
+   
+    vvpii movimientos;
+    if( ia == posfinal ){
+        if( inonzero == -1  ) return INFINITE;
+        movimientos.pb(  {{inonzero, posfinal}, {ia,1}, {ib,0}} );
+        movimientos.pb(  {{inonzero, posfinal}, {ib,0}, {ia,1}} );
+        movimientos.pb(  {{ib,0}, {inonzero, posfinal},  {ia,1}} );
+
+    }else if(  ib == posfinal){
         if( inonzero == -1) return INFINITE;
-        mov_nonzero = posfinal - inonzero;
-        LOG( inonzero);
+        movimientos.pb(  {{ia,1}, {inonzero, posfinal}, {ib,0}} );
+        movimientos.pb(  {{inonzero, posfinal}, {ia,1}, {ib,0}} );
+        movimientos.pb(  {{inonzero, posfinal}, {ib,0}, {ia,1}} );
     }
-
-    // ver que pasa con los movimienotos para acerca el noncero
-    // solo nos interesan si es el ultimo
-    if( ia  == posfinal ){
-        COL(GREEN, "dentro if A");
-        // mover me acerca el a
-        mova--;
-        // N = num[inonzero]
-        // si tenemos A 0 0 B 0 N _ _ _ _  mover non zeroa cerca al b
-        if( ib > inonzero ) movb--;
-        // si tenemos A 0 0 N 0 B _ _ _ _ 
-    }
-    else if( ib  == posfinal ){
-        COL(RED, "dentro if B");
-        // mover me acerca el b
-        movb--;
-        // N = num[inonzero]
-        // si tenemos B 0 0 _ _ _ N 0 A mover el a me lo acerca 
-        if( ib > inonzero ){
-            // si esta en su posicion quedara en su posicon depsues de mover el A
-            if( ib == 2)
-                movb +=0;
-            // si no entonces lo acerca pero despes tendra que mover otro mas cuando apse A
-            else 
-                movb += (-1+1);
-        } 
-        // si tenemos A 0 0 N 0 B _ _ _ _ 
-    }
-
-    // si ninguno de los dos y a y b cruzados
+    // SI NINGUNO DE LOS DOS ESTA EN EL BORDE IZQUEIRDA
     else{
-        if( ib > ia) ia++;
-        mova = abs(ia - 1);
-        movb = ib - 0;
+        movimientos.pb(  {{ia,1}, {ib,0}} );
+        movimientos.pb(  {{ib,0}, {ia,1}} );
     }
-    LOG(mova, movb, mov_nonzero);
-    return mova + movb + mov_nonzero;
 
+    LOG(movimientos);
+
+    int ans =INFINITE;
+    for( auto x: movimientos){
+        LOGC( GREEN, x);
+        int posans = transform(paraMover, x);
+        ans = min(ans, posans);
+        LOG(posans, ans);
+        SALTO;
+    }
+
+    return ans;
 }
 
 
@@ -202,6 +250,17 @@ int main(){
     #endif
 
     ll x; cin >> x;
+
+    if( x == 0){
+        cout << "0\n"; return 0;
+    }
+    if( x<10){
+        cout << "-1\n"; return 0;
+    }
+    if( x< 100){
+        x += 100; // no deberia afectar
+    }
+
     numero num(x);
 
     LOG( sz(num) );
@@ -210,12 +269,17 @@ int main(){
     rep(i,0,4) LOG(i, num.left_idx[i], num.left_val[i]);
 
     COL(YELLOW,"--- --- TRASNFORM --- --- ");
-
-    int t_00 = transform(num , 0, 0);
-    int t_25 = transform(num , 2, 5);
-    int t_50 = transform(num , 5, 0);
-    int t_75 = transform(num , 7, 5);
-    LOG( t_00, t_25, t_50, t_75);
-    int ans = min( min(t_00, t_25),  min(t_50, t_75) );
+    
+    vpii pruebas = { {0,0}, {2,5}, {5,0}, {7,5} , {0,0}};
+    vector<bool> r = {false, false, false, false, true};
+    int posans, ans = INFINITE;
+    rep( i,0, sz(pruebas)){
+        LOGC(RED, pruebas[i]);
+        posans = best_transform(num , pruebas[i].fi, pruebas[i].se, r[i]);
+        LOGC(RED, posans);
+        ans = min( ans, posans);
+        SALTO;SALTO;
+    }
+ 
     cout << ( (ans==INFINITE)?-1: ans ) << "\n";
 }   
