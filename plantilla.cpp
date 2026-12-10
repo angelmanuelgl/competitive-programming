@@ -19,6 +19,7 @@ typedef vector<ll> vll;
 typedef vector<vi> vvi;
 typedef vector<vll> vvll;
 typedef vector<pii> vpii;
+typedef vector<vpii> vvpii;
 typedef vector<pll> vpll;
 // --- --- --- --- Short Macros --- --- --- ---
 #define fi first
