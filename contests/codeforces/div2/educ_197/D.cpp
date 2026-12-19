@@ -2,6 +2,8 @@
     * Contest: Educational Codeforces Round 197 (Rated for Div. 2)
     * URL: https://codeforces.com/contest/2293
     * angelmanuelgl
+    * hint: para v e i fijos contar 
+    * cuantas permutaciones hay con a[ p_{i-1} ] = n a[ p_i ]
 */
 #include<bits/stdc++.h>
 using namespace std;
