@@ -1,6 +1,6 @@
 /*  
-    * The Ultimate Topic List | Data Structures (DS) | Binary Indexed Tree (BIT) 
-    * 70. BIT / FenwickTree
+    * The Ultimate Topic List | Graph Theory | Depth First Search (DFS)
+    * 139. Depth First Search (DFS)
     * URL: https://youkn0wwho.academy/topic-list/dfs
     * Problem: C. Kefa and Park
     * URL: https://codeforces.com/problemset/problem/580/C
