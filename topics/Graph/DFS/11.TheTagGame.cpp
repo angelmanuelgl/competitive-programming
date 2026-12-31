@@ -5,7 +5,7 @@
     * Problem: C. The Tag Game
     * URL: https://codeforces.com/contest/813/problem/C
     * Topic: DFS | dfs and similar | graphs| *1700
-    * Status: COMPLETED
+    * Status: ACCEPTED
     * angelmanuelgl
 */
 
